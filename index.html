@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的多元宇宙</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700&family=Special+Elite&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand" id="brand-home" title="回到首頁">
+      <span class="brand-orb"></span>
+      <span>我的多元宇宙</span>
+    </div>
+    <ol class="steps" id="steps">
+      <li data-step="1">人生檔案</li>
+      <li data-step="2">平行宇宙</li>
+      <li data-step="3">進入宇宙</li>
+      <li data-step="4">回到現在</li>
+    </ol>
+    <div class="topbar-actions">
+      <button class="ghost small" id="btn-music" aria-pressed="false" title="背景音樂">♪ 音樂：關</button>
+      <button class="ghost small" id="btn-settings">⚙ AI 設定</button>
+    </div>
+  </header>
+  <audio id="bgm" src="audio/bgm.mp3" loop preload="auto"></audio>
+
+  <main>
+    <!-- ========== 首頁 ========== -->
+    <section class="screen active" id="screen-intro">
+      <div class="hero">
+        <p class="diary-date" id="diary-date"></p>
+        <p class="eyebrow">Prompt Engineering · AI Chatbot · Grok API</p>
+        <h1>如果當初，<br>你走了另一條路？</h1>
+        <p class="lead">輸入你現在的人生，AI 會為你展開三個平行宇宙。走進其中一個，和另一個自己聊聊、替他做出選擇——<br>最後，再帶著答案回到此刻。</p>
+        <div class="hero-actions">
+          <button class="primary big" id="btn-start">開始建立人生檔案 →</button>
+        </div>
+        <p class="mode-hint" id="mode-hint"></p>
+      </div>
+    </section>
+
+    <!-- ========== 功能一：人生檔案 ========== -->
+    <section class="screen" id="screen-profile">
+      <div class="panel narrow">
+        <h2>功能一｜建立目前的人生檔案</h2>
+        <p class="muted">寫得越具體，平行宇宙就越像「你」。標 * 為必填。</p>
+        <form id="profile-form" autocomplete="off">
+          <div class="grid2">
+            <label>怎麼稱呼你
+              <input name="name" placeholder="例如：阿豪">
+            </label>
+            <label>年齡
+              <input name="age" placeholder="例如：22">
+            </label>
+          </div>
+          <label>目前職業或身分 *
+            <input name="job" required placeholder="例如：大學四年級學生、咖啡店店員">
+          </label>
+          <label>目前的生活狀態 *
+            <textarea name="life" required rows="2" placeholder="例如：住在學校附近的租屋處，白天上課、晚上打工，有點累但還算充實"></textarea>
+          </label>
+          <label>學歷或專業背景
+            <input name="edu" placeholder="例如：企業管理學系">
+          </label>
+          <label>興趣與擅長的事情 *
+            <textarea name="interests" required rows="2" placeholder="例如：打籃球、彈吉他、拍短影音；擅長跟人聊天、帶動氣氛"></textarea>
+          </label>
+          <label>目前的人生目標
+            <textarea name="goal" rows="2" placeholder="例如：順利畢業、找到穩定的工作、存錢騎機車環島"></textarea>
+          </label>
+          <label>人生經歷與過去的重要選擇 *
+            <textarea name="choices" required rows="3" placeholder="例如：高中時放棄了體育班；大二時退出樂團，沒有全心做音樂"></textarea>
+          </label>
+          <div class="form-actions">
+            <button type="button" class="ghost" id="btn-sample">填入範例</button>
+            <button type="submit" class="primary">生成我的三個平行宇宙 ✦</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========== 功能二：宇宙生成 ========== -->
+    <section class="screen" id="screen-universes">
+      <div class="panel wide">
+        <h2>功能二｜AI 平行宇宙生成</h2>
+        <p class="muted">三條不同的人生線已經展開。選一個宇宙走進去。</p>
+        <div class="universe-grid" id="universe-grid"></div>
+        <div class="form-actions">
+          <button class="ghost" id="btn-back-profile">← 修改人生檔案</button>
+          <button class="ghost" id="btn-regen">重新生成宇宙</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 功能四＋五：進入宇宙 & 對話 ========== -->
+    <section class="screen" id="screen-world">
+      <div class="world">
+        <div class="world-left panel">
+          <div class="world-head">
+            <span class="badge" id="w-badge">A</span>
+            <div>
+              <h2 id="w-title">宇宙</h2>
+              <p class="muted small-text" id="w-tagline"></p>
+            </div>
+          </div>
+
+          <h3 class="section-label">功能四｜此刻的宇宙</h3>
+          <div class="scene" id="scene"></div>
+
+          <div class="choices" id="choices"></div>
+          <form class="custom-choice" id="custom-choice-form">
+            <input id="custom-choice" placeholder="或寫下你想替他做的選擇…">
+            <button class="ghost small" type="submit">做出選擇</button>
+          </form>
+
+          <details class="timeline-wrap">
+            <summary>故事軌跡（<span id="timeline-count">0</span>）</summary>
+            <ol class="timeline" id="timeline"></ol>
+          </details>
+
+          <div class="world-actions">
+            <button class="ghost small" id="btn-switch">← 換一個宇宙</button>
+            <button class="primary small" id="btn-return">回到現在 ✦</button>
+          </div>
+        </div>
+
+        <div class="world-right panel">
+          <h3 class="section-label">功能五｜與另一個自己對話</h3>
+          <div class="chat" id="chat"></div>
+          <div class="quick" id="quick"></div>
+          <form class="chat-form" id="chat-form">
+            <textarea id="chat-input" rows="1" placeholder="問問另一個自己…（Enter 送出，Shift+Enter 換行）"></textarea>
+            <button class="primary" type="submit" id="chat-send">送出</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 結尾：活在當下 ========== -->
+    <section class="screen" id="screen-ending">
+      <div class="panel narrow ending">
+        <p class="eyebrow">宇宙的門正在關上</p>
+        <h2>來自另一個宇宙的信</h2>
+        <div class="letter" id="letter"></div>
+        <div class="present-card">
+          <h3>回到現在</h3>
+          <p>每一個宇宙裡的你，都只活在他的「現在」。<br>你沒有走的路並沒有消失——它們變成了你理解自己的方式。</p>
+          <label>今天，我想為現在的自己做一件小事：
+            <input id="today-action" placeholder="例如：下班後去拍一張夕陽">
+          </label>
+          <div class="form-actions">
+            <button class="ghost" id="btn-again">再探索一個宇宙</button>
+            <button class="primary" id="btn-commit">我會把握當下</button>
+          </div>
+          <p class="commit-msg" id="commit-msg"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== AI 設定視窗 ========== -->
+  <dialog id="settings">
+    <form method="dialog" class="settings-body">
+      <h2>AI 設定</h2>
+      <label class="radio"><input type="radio" name="mode" value="demo" checked> 示範模式（不需金鑰，內建劇本，適合離線展示）</label>
+      <label class="radio"><input type="radio" name="mode" value="api"> 線上 AI（Grok API 真實生成）</label>
+      <div id="api-fields">
+        <label>服務商
+          <select id="provider">
+            <option value="xai">xAI Grok（api.x.ai）</option>
+            <option value="groq">Groq（api.groq.com，免費額度）</option>
+          </select>
+        </label>
+        <label>API Key
+          <input type="password" id="api-key" placeholder="xai-..." autocomplete="off">
+        </label>
+        <p class="small-text muted">到 <a id="key-link" href="https://console.x.ai" target="_blank" rel="noopener">console.x.ai</a> 申請金鑰。</p>
+        <label>選擇模型
+          <span class="custom-choice">
+            <select id="model-select"><option value="">（輸入金鑰後會自動載入）</option></select>
+            <button type="button" class="ghost small" id="btn-models">重新載入</button>
+          </span>
+        </label>
+        <label>目前使用的模型（也可以直接手動輸入名稱）
+          <input id="model" placeholder="grok-3-mini" autocomplete="off">
+        </label>
+        <label class="radio"><input type="checkbox" id="remember-key"> 在這台電腦的瀏覽器記住金鑰</label>
+        <p class="warn">🔒 本網站是純前端靜態網頁，沒有後端伺服器：你的金鑰只存在你自己的瀏覽器，並直接送到你選的 AI 服務商，不會傳給網站作者。使用公用電腦時請不要勾選「記住金鑰」，用完也可以到服務商後台刪除金鑰。</p>
+      </div>
+      <p class="settings-status" id="settings-status"></p>
+      <div class="form-actions">
+        <button value="cancel" class="ghost">取消</button>
+        <button value="ok" class="primary" id="btn-save-settings">儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/prompts.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/llm.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var d = new Date(), w = "日一二三四五六"[d.getDay()];
+      var el = document.getElementById("diary-date");
+      if (el) el.textContent = d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日　星期" + w + "　天氣：晴";
+    })();
+
+    /* ---------- 背景音樂 ---------- */
+    (function () {
+      var audio = document.getElementById("bgm");
+      var btn = document.getElementById("btn-music");
+      if (!audio || !btn) return;
+      audio.volume = 0.35;
+
+      // 預設開啟；使用者手動關掉後會記住
+      var wantOn = true;
+      try { wantOn = localStorage.getItem("bgm") !== "off"; } catch (e) {}
+
+      function render() {
+        var on = !audio.paused;
+        btn.textContent = on ? "♪ 音樂：開" : "♪ 音樂：關";
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      function play() {
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {}); // 瀏覽器阻擋自動播放時靜默失敗
+      }
+      audio.addEventListener("play", render);
+      audio.addEventListener("pause", render);
+
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (audio.paused) { play(); wantOn = true; } else { audio.pause(); wantOn = false; }
+        try { localStorage.setItem("bgm", wantOn ? "on" : "off"); } catch (e) {}
+      });
+
+      // 瀏覽器規定需要使用者互動後才能播放聲音：第一次點擊／按鍵時開始播放
+      function firstInteract() {
+        document.removeEventListener("pointerdown", firstInteract);
+        document.removeEventListener("keydown", firstInteract);
+        if (wantOn && audio.paused) play();
+      }
+      if (wantOn) {
+        play(); // 若瀏覽器允許，直接播放
+        document.addEventListener("pointerdown", firstInteract);
+        document.addEventListener("keydown", firstInteract);
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
